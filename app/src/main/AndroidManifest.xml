@@ -12,8 +12,9 @@
             </intent-filter>
         </activity>
         <receiver
-            android:name=".CountdownWidget"
-            android:exported="true">
+            android:name=".WidgetA"
+            android:exported="true"
+            android:label="SW A - text">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -21,7 +22,46 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info" />
+                android:resource="@xml/widget_info_a" />
+        </receiver>
+        <receiver
+            android:name=".WidgetB"
+            android:exported="true"
+            android:label="SW B - timer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_b" />
+        </receiver>
+        <receiver
+            android:name=".WidgetC"
+            android:exported="true"
+            android:label="SW C - shapes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_c" />
+        </receiver>
+        <receiver
+            android:name=".WidgetD"
+            android:exported="true"
+            android:label="SW D - full">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_d" />
         </receiver>
     </application>
 </manifest>
