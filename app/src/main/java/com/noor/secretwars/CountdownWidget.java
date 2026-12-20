@@ -49,9 +49,7 @@ public class CountdownWidget extends AppWidgetProvider {
         return x < 10 ? "0" + x : String.valueOf(x);
     }
 
-    static void refreshAll(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-
+    static long[] compute() {
         Calendar t = Calendar.getInstance();
         t.set(2027, Calendar.DECEMBER, 17, 0, 0, 0);
         t.set(Calendar.MILLISECOND, 0);
@@ -76,6 +74,34 @@ public class CountdownWidget extends AppWidgetProvider {
             h = r / 3600000L;
             r -= h * 3600000L; // ms left until the next full hour
         }
+        return new long[]{mo, d, h, r, done ? 1 : 0};
+    }
+
+    static RemoteViews buildViews(Context c, int i, long[] v) {
+        long mo = v[0], d = v[1], h = v[2], r = v[3];
+        boolean done = v[4] == 1;
+        RemoteViews rv = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
+        rv.setTextViewText(R.id.t_mo, p(mo));
+        rv.setTextViewText(R.id.t_d, p(d));
+        rv.setTextViewText(R.id.t_h, p(h));
+        if (CHRONO[i]) {
+            rv.setChronometerCountDown(R.id.t_chrono, true);
+            rv.setChronometer(R.id.t_chrono, SystemClock.elapsedRealtime() + r, null, !done);
+        } else {
+            rv.setTextViewText(R.id.t_ms, p(r / 60000L) + ":" + p((r % 60000L) / 1000L));
+        }
+        PendingIntent open = PendingIntent.getActivity(c, 1,
+                new Intent(c, MainActivity.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        rv.setOnClickPendingIntent(R.id.root, open);
+        return rv;
+    }
+
+    static void refreshAll(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        long[] v = compute();
+        boolean done = v[4] == 1;
+        long r = v[3];
 
         boolean any = false;
         for (int i = 0; i < PROVIDERS.length; i++) {
@@ -83,23 +109,7 @@ public class CountdownWidget extends AppWidgetProvider {
                 int[] ids = m.getAppWidgetIds(new ComponentName(c, PROVIDERS[i]));
                 if (ids == null || ids.length == 0) continue;
                 any = true;
-
-                RemoteViews rv = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
-                rv.setTextViewText(R.id.t_mo, p(mo));
-                rv.setTextViewText(R.id.t_d, p(d));
-                rv.setTextViewText(R.id.t_h, p(h));
-                if (CHRONO[i]) {
-                    rv.setChronometerCountDown(R.id.t_chrono, true);
-                    rv.setChronometer(R.id.t_chrono,
-                            SystemClock.elapsedRealtime() + r, null, !done);
-                } else {
-                    rv.setTextViewText(R.id.t_ms, p(r / 60000L) + ":" + p((r % 60000L) / 1000L));
-                }
-                PendingIntent open = PendingIntent.getActivity(c, 1,
-                        new Intent(c, MainActivity.class),
-                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                rv.setOnClickPendingIntent(R.id.root, open);
-                m.updateAppWidget(ids, rv);
+                m.updateAppWidget(ids, buildViews(c, i, v));
             } catch (Throwable e) {
                 Log.e("SecretWars", "widget update failed " + i, e);
             }
