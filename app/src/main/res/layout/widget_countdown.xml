@@ -22,14 +22,10 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/doom_bg" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/hero_fade" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@drawable/hero_fade"
                 android:gravity="center"
                 android:orientation="vertical">
 
